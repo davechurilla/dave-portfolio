@@ -1,10 +1,12 @@
 import type {Metadata} from 'next'
 import Image from 'next/image'
 import {notFound} from 'next/navigation'
+import {Suspense} from 'react'
 import {sanityFetch, sanityFetchPublished} from '@/sanity/lib/live'
 import {PROJECT_QUERY, PROJECT_SLUGS_QUERY} from '@/sanity/lib/queries'
 import {urlFor} from '@/sanity/lib/image'
 import {CaseStudyBody} from '@/components/portable-text'
+import {ProjectSkeleton} from '@/components/project-skeleton'
 
 type Props = {params: Promise<{slug: string}>}
 
@@ -19,7 +21,18 @@ export async function generateMetadata({params}: Props): Promise<Metadata> {
   return {title: project?.title, description: project?.summary}
 }
 
-export default async function ProjectPage({params}: Props) {
+export default function ProjectPage({params}: Props) {
+  return (
+    <main id="main" className="mx-auto w-full max-w-3xl px-6 py-16">
+      <Suspense fallback={<ProjectSkeleton />}>
+        <ProjectContent params={params} />
+      </Suspense>
+    </main>
+  )
+}
+
+// params is URL data, so it has to be read inside the Suspense boundary.
+async function ProjectContent({params}: Props) {
   const {slug} = await params
   return <CachedProject slug={slug} />
 }
@@ -36,7 +49,7 @@ async function CachedProject({slug}: {slug: string}) {
   if (!project) notFound()
 
   return (
-    <main id="main" className="mx-auto max-w-3xl px-6 py-16">
+    <article>
       <h1 className="text-4xl font-bold">{project.title}</h1>
       <p className="mt-2 opacity-70">
         {[project.client, project.role, project.year].filter(Boolean).join(' · ')}
@@ -125,6 +138,6 @@ async function CachedProject({slug}: {slug: string}) {
           ))}
         </ul>
       ) : null}
-    </main>
+    </article>
   )
 }
