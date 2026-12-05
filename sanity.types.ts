@@ -68,7 +68,7 @@ export type Project = {
   title: string;
   slug: Slug;
   summary: string;
-  category: "websites" | "crm-emails";
+  category: "pennymac" | "websites" | "crm-emails";
   client?: string;
   role?: string;
   year?: number;
@@ -336,7 +336,7 @@ export type AllSanitySchemaTypes =
 
 // Source: sanity/lib/queries.ts
 // Variable: PROJECTS_QUERY
-// Query: *[_type == "project" && defined(slug.current)] | order(sortOrder asc, year desc){    _id, title, "slug": slug.current, summary, client, role, year,    category, confidential, coverImage,    "technologies": technologies[]->{_id, name}  }
+// Query: *[_type == "project" && defined(slug.current)] | order(sortOrder asc, year desc){    _id, title, "slug": slug.current, summary, client, role, year,    category, confidential, coverImage,    "coverDimensions": coverImage.asset->metadata.dimensions,    "technologies": technologies[]->{_id, name}  }
 export type PROJECTS_QUERY_RESULT = Array<{
   _id: string;
   title: string;
@@ -345,7 +345,7 @@ export type PROJECTS_QUERY_RESULT = Array<{
   client: string | null;
   role: string | null;
   year: number | null;
-  category: "crm-emails" | "websites";
+  category: "crm-emails" | "pennymac" | "websites";
   confidential: boolean | null;
   coverImage: {
     asset?: SanityImageAssetReference;
@@ -355,6 +355,7 @@ export type PROJECTS_QUERY_RESULT = Array<{
     alt: string;
     _type: "image";
   } | null;
+  coverDimensions: SanityImageDimensions | null;
   technologies: Array<{
     _id: string;
     name: string;
@@ -370,7 +371,7 @@ export type PROJECT_SLUGS_QUERY_RESULT = Array<{
 
 // Source: sanity/lib/queries.ts
 // Variable: PROJECT_QUERY
-// Query: *[_type == "project" && slug.current == $slug][0]{    _id, title, summary, client, role, year, category, confidential,    coverImage, outcomes, links,    gallery[]{      ...,      "dimensions": asset->metadata.dimensions    },    body[]{      ...,      _type == "image" => {        ...,        "dimensions": asset->metadata.dimensions      }    },    "technologies": technologies[]->{_id, name, category}  }
+// Query: *[_type == "project" && slug.current == $slug][0]{    _id, title, summary, client, role, year, category, confidential,    coverImage, outcomes, links,    "coverDimensions": coverImage.asset->metadata.dimensions,    gallery[]{      ...,      "dimensions": asset->metadata.dimensions    },    body[]{      ...,      _type == "image" => {        ...,        "dimensions": asset->metadata.dimensions      }    },    "technologies": technologies[]->{_id, name, category}  }
 export type PROJECT_QUERY_RESULT = {
   _id: string;
   title: string;
@@ -378,7 +379,7 @@ export type PROJECT_QUERY_RESULT = {
   client: string | null;
   role: string | null;
   year: number | null;
-  category: "crm-emails" | "websites";
+  category: "crm-emails" | "pennymac" | "websites";
   confidential: boolean | null;
   coverImage: {
     asset?: SanityImageAssetReference;
@@ -395,6 +396,7 @@ export type PROJECT_QUERY_RESULT = {
     _type: "link";
     _key: string;
   }> | null;
+  coverDimensions: SanityImageDimensions | null;
   gallery: Array<{
     asset?: SanityImageAssetReference;
     media?: unknown;
@@ -453,7 +455,7 @@ export type PROJECT_QUERY_RESULT = {
 
 // Source: sanity/lib/queries.ts
 // Variable: FEATURED_PROJECTS_QUERY
-// Query: *[_type == "project" && featured == true && defined(slug.current)] | order(sortOrder asc, year desc){    _id, title, "slug": slug.current, summary, client, role, year,    category, confidential, coverImage  }
+// Query: *[_type == "project" && featured == true && defined(slug.current)] | order(sortOrder asc, year desc){    _id, title, "slug": slug.current, summary, client, role, year,    category, confidential, coverImage,    "coverDimensions": coverImage.asset->metadata.dimensions,    "technologies": technologies[]->{_id, name}  }
 export type FEATURED_PROJECTS_QUERY_RESULT = Array<{
   _id: string;
   title: string;
@@ -462,7 +464,7 @@ export type FEATURED_PROJECTS_QUERY_RESULT = Array<{
   client: string | null;
   role: string | null;
   year: number | null;
-  category: "crm-emails" | "websites";
+  category: "crm-emails" | "pennymac" | "websites";
   confidential: boolean | null;
   coverImage: {
     asset?: SanityImageAssetReference;
@@ -472,6 +474,11 @@ export type FEATURED_PROJECTS_QUERY_RESULT = Array<{
     alt: string;
     _type: "image";
   } | null;
+  coverDimensions: SanityImageDimensions | null;
+  technologies: Array<{
+    _id: string;
+    name: string;
+  }> | null;
 }>;
 
 // Source: sanity/lib/queries.ts
@@ -561,10 +568,10 @@ export type TECHNOLOGIES_QUERY_RESULT = Array<{
 // Query TypeMap
 declare global {
   interface SanityQueries {
-    '\n  *[_type == "project" && defined(slug.current)] | order(sortOrder asc, year desc){\n    _id, title, "slug": slug.current, summary, client, role, year,\n    category, confidential, coverImage,\n    "technologies": technologies[]->{_id, name}\n  }\n': PROJECTS_QUERY_RESULT;
+    '\n  *[_type == "project" && defined(slug.current)] | order(sortOrder asc, year desc){\n    _id, title, "slug": slug.current, summary, client, role, year,\n    category, confidential, coverImage,\n    "coverDimensions": coverImage.asset->metadata.dimensions,\n    "technologies": technologies[]->{_id, name}\n  }\n': PROJECTS_QUERY_RESULT;
     '\n  *[_type == "project" && defined(slug.current)]{"slug": slug.current}\n': PROJECT_SLUGS_QUERY_RESULT;
-    '\n  *[_type == "project" && slug.current == $slug][0]{\n    _id, title, summary, client, role, year, category, confidential,\n    coverImage, outcomes, links,\n    gallery[]{\n      ...,\n      "dimensions": asset->metadata.dimensions\n    },\n    body[]{\n      ...,\n      _type == "image" => {\n        ...,\n        "dimensions": asset->metadata.dimensions\n      }\n    },\n    "technologies": technologies[]->{_id, name, category}\n  }\n': PROJECT_QUERY_RESULT;
-    '\n  *[_type == "project" && featured == true && defined(slug.current)] | order(sortOrder asc, year desc){\n    _id, title, "slug": slug.current, summary, client, role, year,\n    category, confidential, coverImage\n  }\n': FEATURED_PROJECTS_QUERY_RESULT;
+    '\n  *[_type == "project" && slug.current == $slug][0]{\n    _id, title, summary, client, role, year, category, confidential,\n    coverImage, outcomes, links,\n    "coverDimensions": coverImage.asset->metadata.dimensions,\n    gallery[]{\n      ...,\n      "dimensions": asset->metadata.dimensions\n    },\n    body[]{\n      ...,\n      _type == "image" => {\n        ...,\n        "dimensions": asset->metadata.dimensions\n      }\n    },\n    "technologies": technologies[]->{_id, name, category}\n  }\n': PROJECT_QUERY_RESULT;
+    '\n  *[_type == "project" && featured == true && defined(slug.current)] | order(sortOrder asc, year desc){\n    _id, title, "slug": slug.current, summary, client, role, year,\n    category, confidential, coverImage,\n    "coverDimensions": coverImage.asset->metadata.dimensions,\n    "technologies": technologies[]->{_id, name}\n  }\n': FEATURED_PROJECTS_QUERY_RESULT;
     '\n  *[_id == "siteSettings"][0]{\n    siteTitle, headline, intro, bio, profileImage, contactEmail,\n    "resumeUrl": resume.asset->url,\n    socialLinks[]{_key, platform, url},\n    seoDescription\n  }\n': SITE_SETTINGS_QUERY_RESULT;
     '\n  *[_type == "experience"] | order(startDate desc){\n    _id, company, title, location, startDate, endDate, highlights,\n    "technologies": technologies[]->{_id, name}\n  }\n': EXPERIENCE_QUERY_RESULT;
     '\n  *[_type == "technology"] | order(category asc, name asc){_id, name, category}\n': TECHNOLOGIES_QUERY_RESULT;

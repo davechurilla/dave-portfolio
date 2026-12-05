@@ -21,7 +21,7 @@ function formatMonth(date: string) {
 export default function AboutPage() {
   return (
     <main id="main" className="mx-auto w-full max-w-3xl px-6 py-16">
-      <h1 className="text-4xl font-bold">About</h1>
+      <h1 className="text-4xl font-medium">About</h1>
       <Bio />
       <Experience />
       <Skills />
@@ -73,13 +73,13 @@ async function Experience() {
 
   return (
     <section className="mt-14" aria-labelledby="experience-heading">
-      <h2 id="experience-heading" className="text-2xl font-semibold">
+      <h2 id="experience-heading" className="text-2xl font-medium">
         Experience
       </h2>
       <ol className="mt-6 space-y-8">
         {jobs.map((job) => (
           <li key={job._id}>
-            <h3 className="text-lg font-semibold">
+            <h3 className="text-lg font-medium">
               {job.title} · {job.company}
             </h3>
             <p className="text-sm opacity-70">
@@ -113,7 +113,7 @@ async function Skills() {
 
   return (
     <section className="mt-14" aria-labelledby="skills-heading">
-      <h2 id="skills-heading" className="text-2xl font-semibold">
+      <h2 id="skills-heading" className="text-2xl font-medium">
         Skills
       </h2>
       <dl className="mt-6 space-y-4">
