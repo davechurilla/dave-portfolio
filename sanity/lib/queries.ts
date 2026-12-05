@@ -4,6 +4,7 @@ export const PROJECTS_QUERY = defineQuery(`
   *[_type == "project" && defined(slug.current)] | order(sortOrder asc, year desc){
     _id, title, "slug": slug.current, summary, client, role, year,
     category, confidential, coverImage,
+    "coverDimensions": coverImage.asset->metadata.dimensions,
     "technologies": technologies[]->{_id, name}
   }
 `)
@@ -16,6 +17,7 @@ export const PROJECT_QUERY = defineQuery(`
   *[_type == "project" && slug.current == $slug][0]{
     _id, title, summary, client, role, year, category, confidential,
     coverImage, outcomes, links,
+    "coverDimensions": coverImage.asset->metadata.dimensions,
     gallery[]{
       ...,
       "dimensions": asset->metadata.dimensions
@@ -33,7 +35,9 @@ export const PROJECT_QUERY = defineQuery(`
 export const FEATURED_PROJECTS_QUERY = defineQuery(`
   *[_type == "project" && featured == true && defined(slug.current)] | order(sortOrder asc, year desc){
     _id, title, "slug": slug.current, summary, client, role, year,
-    category, confidential, coverImage
+    category, confidential, coverImage,
+    "coverDimensions": coverImage.asset->metadata.dimensions,
+    "technologies": technologies[]->{_id, name}
   }
 `)
 

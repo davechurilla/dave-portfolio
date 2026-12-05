@@ -1,30 +1,71 @@
 @import "tailwindcss";
 
+/* Light by default. Dark follows the system unless the header toggle sets data-theme. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+  --background: #fafaf8;
+  --surface: #ffffff;
+  --foreground: #17191f;
+  --muted: #595f6b;
+  --border: #e0e1dc;
+  --accent: #2743c4;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --background: #111317;
+    --surface: #191c22;
+    --foreground: #e9ebef;
+    --muted: #a0a7b3;
+    --border: #2b303a;
+    --accent: #93a7ff;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #111317;
+  --surface: #191c22;
+  --foreground: #e9ebef;
+  --muted: #a0a7b3;
+  --border: #2b303a;
+  --accent: #93a7ff;
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --font-sans: var(--font-public-sans);
+  --font-serif: var(--font-newsreader);
+  --font-mono: var(--font-plex-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
   }
-}
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-}
+  body {
+    background: var(--background);
+    color: var(--foreground);
+  }
 
-:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 2px;
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif);
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
 }

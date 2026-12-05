@@ -37,7 +37,7 @@ link or repo.
 - Cache Components
  is enabled in next.config. Do NOT use `dynamic`, `revalidate`,
   or `fetchCache` route segment configs (they cause build errors).
-- Schemas in place: siteSettings, project (with `category`: websites | crm-emails), technology, experience.
+- Schemas in place: siteSettings, project (with `category`: pennymac | websites | crm-emails), technology, experience.
 - Job title used site-wide: "Senior Web Developer" (not "Full Stack" yet; may change).
 - Pages built: home, /projects, /projects/[slug], /about, /contact (Resend server action).
 - Remaining: separate viewer-only Sanity browser token, Vercel deploy + Sanity webhook, OG images.

@@ -21,13 +21,14 @@ export const projectType = defineType({
       type: 'text',
       rows: 3,
       description: 'One or two sentences shown on cards and in search results.',
-      validation: (rule) => rule.required().max(240),
+      validation: (rule) => rule.required().max(340),
     }),
     defineField({
       name: 'category',
       type: 'string',
       options: {
         list: [
+          {title: 'Pennymac', value: 'pennymac'},
           {title: 'Websites', value: 'websites'},
           {title: 'CRM Emails', value: 'crm-emails'},
         ],

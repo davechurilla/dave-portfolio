@@ -4,7 +4,10 @@ import {notFound} from 'next/navigation'
 import {Suspense} from 'react'
 import {sanityFetch, sanityFetchPublished} from '@/sanity/lib/live'
 import {PROJECT_QUERY, PROJECT_SLUGS_QUERY} from '@/sanity/lib/queries'
-import {urlFor} from '@/sanity/lib/image'
+import {cachePreviewBriefly, sitePerspective} from '@/sanity/lib/preview'
+import {imageSize, urlFor} from '@/sanity/lib/image'
+import {TextCover} from '@/components/text-cover'
+import {usesTextCover} from '@/sanity/lib/project-display'
 import {CaseStudyBody} from '@/components/portable-text'
 import {ProjectSkeleton} from '@/components/project-skeleton'
 
@@ -39,18 +42,21 @@ async function ProjectContent({params}: Props) {
 
 async function CachedProject({slug}: {slug: string}) {
   'use cache'
+  cachePreviewBriefly()
   const {data: project} = await sanityFetch({
     query: PROJECT_QUERY,
     params: {slug},
-    perspective: 'published',
+    perspective: sitePerspective,
     stega: false,
   })
 
   if (!project) notFound()
 
+  const coverSize = imageSize(1200, project.coverDimensions, project.coverImage?.crop)
+
   return (
     <article>
-      <h1 className="text-4xl font-bold">{project.title}</h1>
+      <h1 className="text-4xl font-medium">{project.title}</h1>
       <p className="mt-2 opacity-70">
         {[project.client, project.role, project.year].filter(Boolean).join(' · ')}
       </p>
@@ -61,14 +67,20 @@ async function CachedProject({slug}: {slug: string}) {
         </p>
       )}
 
-      {project.coverImage?.asset && (
+      {usesTextCover(slug, Boolean(project.coverImage?.asset)) ? (
+        <TextCover
+          title={project.client ?? project.title ?? ''}
+          detail={project.role}
+          className="mt-8 rounded-lg"
+        />
+      ) : project.coverImage?.asset && (
         <Image
-          src={urlFor(project.coverImage).width(1200).height(675).fit('crop').url()}
+          src={urlFor(project.coverImage).width(coverSize.width).url()}
           alt={project.coverImage.alt ?? ''}
-          width={1200}
-          height={675}
+          width={coverSize.width}
+          height={coverSize.height}
           sizes="(min-width: 768px) 768px, 100vw"
-          className="mt-8 w-full rounded-lg"
+          className="mt-8 h-auto w-full rounded-lg"
           priority
         />
       )}
@@ -87,7 +99,7 @@ async function CachedProject({slug}: {slug: string}) {
 
       {project.outcomes?.length ? (
         <section className="mt-10">
-          <h2 className="text-2xl font-semibold">Highlights</h2>
+          <h2 className="text-2xl font-medium">Highlights</h2>
           <ul className="mt-3 list-disc space-y-1 pl-6">
             {project.outcomes.map((o) => (
               <li key={o}>{o}</li>
