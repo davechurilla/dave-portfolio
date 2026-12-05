@@ -4,7 +4,7 @@ import {notFound} from 'next/navigation'
 import {Suspense} from 'react'
 import {sanityFetch, sanityFetchPublished} from '@/sanity/lib/live'
 import {PROJECT_QUERY, PROJECT_SLUGS_QUERY} from '@/sanity/lib/queries'
-import {cachePreviewBriefly, sitePerspective} from '@/sanity/lib/preview'
+import {cachePreviewBriefly, isPreview, sitePerspective} from '@/sanity/lib/preview'
 import {imageSize, urlFor} from '@/sanity/lib/image'
 import {TextCover} from '@/components/text-cover'
 import {usesTextCover} from '@/sanity/lib/project-display'
@@ -21,7 +21,9 @@ export async function generateStaticParams() {
 export async function generateMetadata({params}: Props): Promise<Metadata> {
   const {slug} = await params
   const {data: project} = await sanityFetchPublished({query: PROJECT_QUERY, params: {slug}})
-  return {title: project?.title, description: project?.summary}
+  // Drafts have no published version, so in preview keep the default title.
+  if (!project) return isPreview ? {} : {title: 'Page not found'}
+  return {title: project.title, description: project.summary}
 }
 
 export default function ProjectPage({params}: Props) {
