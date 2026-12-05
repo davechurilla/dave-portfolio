@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
     agentUpgrade: 'security',
   },
   cacheComponents: true,
+  // Hides the Next.js badge in development. Errors are still shown.
+  devIndicators: false,
   cacheLife: {default: sanity},
   partialPrefetching: true,
   turbopack: {
